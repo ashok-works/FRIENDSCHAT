@@ -1,7 +1,10 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<meta name="claude:viewport-fit-sides" content="cover">
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<meta name="theme-color" content="#7b2ff7">
+<meta name="apple-mobile-web-app-title" content="நண்பர்கள்">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>நண்பர்கள் சாட்</title>
-<meta name="claude:search" content="நண்பர்கள் கூட்டமா சேர்ந்து பேசற ஒரு குரூப் சாட் பக்கம். டெக்ஸ்ட் மெசேஜ், படங்கள் அனுப்பலாம், மைக் பட்டன் அழுத்தி பேசினா அது டெக்ஸ்டா மாறி அனுப்பலாம், எந்த மெசேஜையும் 🔊 பட்டன் அழுத்தி குரலா கேக்கலாம். WhatsApp மாதிரி chat bubble UI, யாரு யாரு இப்போ online-ல இருக்காங்கன்னு காட்டும்.">
 <style>
   :root{
     /* layout: single-column chat — animated gradient header + presence strip, scrolling message list with pop-in bubbles, sticky composer bar; phone-first, funky Gen-Z palette */
@@ -349,7 +352,7 @@
         <button class="quick-chip" data-emoji="🍕" title="பீட்சா">🍕</button>
         <button class="quick-chip" data-emoji="🍔" title="பர்கர்">🍔</button>
         <button class="quick-chip" data-emoji="🍛" title="பிரியாணி">🍛</button>
-        <button class="quick-chip" data-emoji="🫓" title="தோசை">🫓</button>
+        <button class="quick-chip" data-emoji="🥞" title="தோசை">🥞</button>
         <button class="quick-chip" data-emoji="☕" title="காபி">☕</button>
         <button class="quick-chip" data-emoji="🍦" title="ஐஸ்கிரீம்">🍦</button>
         <button class="quick-chip" data-emoji="🎂" title="கேக்">🎂</button>
@@ -370,34 +373,23 @@
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@400;600;700&family=Baloo+Tamil+2:wght@600;700&display=swap">
 
-<script>
-(function(){
-  "use strict";
+<script type="module">
+const firebaseConfig = {
+  apiKey: "AIzaSyDtJfTkga4RvSURR9u9SANsKDk7RocC8kw",
+  authDomain: "friendschat-fab5f.firebaseapp.com",
+  databaseURL: "https://friendschat-fab5f-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "friendschat-fab5f",
+  appId: "1:208374798846:web:1c773822bd5ed2b2bbc8af"
+};
 
-  var MAX_MESSAGES = 250;
+const SDK = 'https://www.gstatic.com/firebasejs/12.11.0/';
+const $ = id => document.getElementById(id);
+const messagesEl = $('messages'), textInput = $('textInput'), sendBtn = $('sendBtn'),
+      imageBtn = $('imageBtn'), imageInput = $('imageInput'), micBtn = $('micBtn'),
+      statusEl = $('status'), previewEl = $('dictationPreview'), quickBar = $('quickBar'),
+      mainEl = document.querySelector('main');
 
-  var messagesEl = document.getElementById('messages');
-  messagesEl.innerHTML = '<div id="empty"><div class="big">💬</div><div>ஏற்றுகிறது...</div></div>';
-  var peerAvatarsEl = document.getElementById('peerAvatars');
-  var onlineCountEl = document.getElementById('onlineCount');
-  var bannerEl = document.getElementById('banner');
-  var bannerTextEl = document.getElementById('bannerText');
-  var bannerCloseEl = document.getElementById('bannerClose');
-  var imageBtn = document.getElementById('imageBtn');
-  var imageInput = document.getElementById('imageInput');
-  var micBtn = document.getElementById('micBtn');
-  var textInput = document.getElementById('textInput');
-  var sendBtn = document.getElementById('sendBtn');
-  var statusEl = document.getElementById('status');
-  var dictationPreviewEl = document.getElementById('dictationPreview');
-
-  var db = null, userCap = null, assetsCap = null, dictationCap = null, roomCap = null;
-  var myId = null;
-  var canWrite = false;
-  var messagesCache = [];
-  var dictState = 'idle';
-  var viaVoiceFlag = false;
-  var statusTimer = null;
+let fb = null, db = null, myId = null, myName = '', viaVoice = false, statusTimer;
 
   var FOOD_EMOJI = {
     'noodles':'🍜','noodle':'🍜','நூடுல்ஸ்':'🍜','நூடுல்':'🍜',
@@ -405,7 +397,7 @@
     'pizza':'🍕','பீட்சா':'🍕','பிட்சா':'🍕',
     'burger':'🍔','பர்கர்':'🍔',
     'biryani':'🍛','பிரியாணி':'🍛',
-    'dosa':'🫓','தோசை':'🫓',
+    'dosa':'🥞','தோசை':'🥞',
     'idli':'🍘','இட்லி':'🍘',
     'coffee':'☕','காபி':'☕','காப்பி':'☕',
     'tea':'🍵','chai':'🍵','தேநீர்':'🍵','டீ':'🍵',
@@ -440,335 +432,174 @@
     return parts.join('');
   }
 
-  function escapeHtml(s){
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
-      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
+  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const colorOf = id => `hsl(${[...String(id)].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,0)},65%,45%)`;
+const initial = n => esc((String(n||'?').trim()[0] || '?').toUpperCase());
+
+function setStatus(msg, keep){
+  clearTimeout(statusTimer);
+  statusEl.textContent = msg;
+  if(msg && !keep) statusTimer = setTimeout(() => statusEl.textContent = '', 4000);
+}
+function showBanner(msg){ $('bannerText').textContent = msg; $('banner').hidden = false; }
+$('bannerClose').onclick = () => $('banner').hidden = true;
+
+function setEnabled(on){
+  [sendBtn, imageBtn, textInput, ...quickBar.querySelectorAll('button')].forEach(e => e.disabled = !on);
+}
+function emptyState(icon, title){
+  messagesEl.innerHTML = `<div id="empty"><div class="big">${icon}</div><div class="empty-title">${title}</div></div>`;
+}
+
+function render(list){
+  if(!list.length) return emptyState('😜', 'முதல் கலாய் யார் ஆரம்பிக்கிறது? 👀');
+  const nearBottom = mainEl.scrollHeight - mainEl.scrollTop - mainEl.clientHeight < 160;
+  messagesEl.innerHTML = list.map(m => {
+    const mine = m.uid === myId;
+    const isImg = m.type === 'image' && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(m.image || '');
+    const body = isImg
+      ? `<img class="msg-img" src="${m.image}" alt="படம்">`
+      : `<div class="msg-text">${m.viaVoice ? '<span class="voice-tag">🎙️</span>' : ''}${esc(m.text)}</div>` +
+        `<button class="speak-btn" data-text="${esc(m.text)}" aria-label="குரலா கேளுங்க">🔊</button>`;
+    const time = new Date(m.createdAt).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    return `<div class="msg-row${mine ? ' mine' : ''}">` +
+      (mine ? '' : `<div class="avatar" style="background:${colorOf(m.uid)}">${initial(m.name)}</div>`) +
+      `<div class="msg-col">${mine ? '' : `<div class="msg-sender">${esc(m.name)}</div>`}` +
+      `<div class="bubble" style="${mine ? '' : '--peer-color:' + colorOf(m.uid)}">${body}</div>` +
+      `<div class="msg-time">${time}</div></div></div>`;
+  }).join('');
+  if(nearBottom) mainEl.scrollTop = mainEl.scrollHeight;
+}
+
+messagesEl.addEventListener('click', e => {
+  const b = e.target.closest('.speak-btn');
+  if(!b || !window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(b.dataset.text);
+  if(/[஀-௿]/.test(b.dataset.text)) u.lang = 'ta-IN';
+  speechSynthesis.speak(u);
+});
+
+async function send(data){
+  if(!myId) return false;
+  try{
+    await fb.push(fb.ref(db, 'messages'),
+      { uid: myId, name: myName, createdAt: fb.serverTimestamp(), ...data });
+    return true;
+  }catch(e){ setStatus('அனுப்ப முடியல: ' + (e.code || e.message)); return false; }
+}
+
+function autosize(){
+  textInput.style.height = 'auto';
+  textInput.style.height = Math.min(textInput.scrollHeight, 110) + 'px';
+}
+async function sendText(){
+  const text = replaceFoodWords(textInput.value.trim()).slice(0, 2000);
+  if(!text) return;
+  const voice = viaVoice;
+  viaVoice = false; textInput.value = ''; autosize();
+  if(!await send({ type:'text', text, viaVoice: voice })) textInput.value = text;
+}
+textInput.addEventListener('input', autosize);
+textInput.addEventListener('keydown', e => {
+  if(e.key === 'Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); sendText(); }
+});
+sendBtn.onclick = sendText;
+quickBar.addEventListener('click', e => {
+  const c = e.target.closest('.quick-chip');
+  if(c) send({ type:'text', text: c.dataset.emoji });
+});
+
+// படத்தை சின்னதாக்கி database-லயே வைக்கிறோம்
+async function shrink(file){
+  const bmp = await createImageBitmap(file);
+  for(const [size, q] of [[900,.7],[700,.6],[500,.5]]){
+    const k = Math.min(1, size / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(bmp, 0, 0, c.width, c.height);
+    const url = c.toDataURL('image/jpeg', q);
+    if(url.length < 300000) return url;
+  }
+  throw new Error('படம் ரொம்ப பெருசு');
+}
+imageBtn.onclick = () => imageInput.click();
+imageInput.onchange = async () => {
+  const file = imageInput.files[0];
+  imageInput.value = '';
+  if(!file) return;
+  setStatus('படம் அனுப்பறது...', true);
+  try{ if(await send({ type:'image', image: await shrink(file) })) setStatus(''); }
+  catch(e){ setStatus('படம் அனுப்ப முடியல'); }
+};
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if(!SR) micBtn.hidden = true;
+else{
+  const rec = new SR();
+  rec.lang = 'ta-IN'; rec.interimResults = true;
+  let on = false;
+  rec.onstart = () => { on = true; micBtn.classList.add('listening'); };
+  rec.onend = () => { on = false; micBtn.classList.remove('listening'); previewEl.textContent = ''; };
+  rec.onerror = e => setStatus(e.error === 'not-allowed' ? 'மைக் அனுமதி கொடுங்க.' : 'மைக் வேலை செய்யல: ' + e.error);
+  rec.onresult = e => {
+    let partial = '';
+    for(let i = e.resultIndex; i < e.results.length; i++){
+      const t = e.results[i][0].transcript;
+      if(e.results[i].isFinal){ textInput.value += t; viaVoice = true; autosize(); }
+      else partial += t;
+    }
+    previewEl.textContent = partial;
+  };
+  micBtn.onclick = () => on ? rec.stop() : rec.start();
+}
+
+async function init(){
+  setEnabled(false);
+  emptyState('💬', 'ஏற்றுகிறது...');
+  try{
+    const [app, auth, rtdb] = await Promise.all(
+      ['firebase-app.js', 'firebase-auth.js', 'firebase-database.js'].map(f => import(SDK + f)));
+    fb = rtdb;
+    const instance = app.initializeApp(firebaseConfig);
+    db = fb.getDatabase(instance);
+
+    try{ myName = localStorage.getItem('chatName') || ''; }catch(e){}
+    if(!myName){
+      myName = (prompt('உங்க பேர் என்ன?') || '').trim().slice(0, 30);
+      try{ if(myName) localStorage.setItem('chatName', myName); }catch(e){}
+      myName = myName || 'நண்பர்';
+    }
+
+    myId = (await auth.signInAnonymously(auth.getAuth(instance))).user.uid;
+    setEnabled(true);
+
+    fb.onValue(fb.query(fb.ref(db, 'messages'), fb.limitToLast(60)),
+      snap => { const list = []; snap.forEach(c => { list.push(c.val()); }); render(list); },
+      err => showBanner('மெசேஜ் load ஆகல: ' + err.message));
+
+    const mine = fb.push(fb.ref(db, 'presence/' + myId));
+    fb.onValue(fb.ref(db, '.info/connected'), async s => {
+      if(!s.val()) return;
+      try{ await fb.onDisconnect(mine).remove(); await fb.set(mine, myName); }catch(e){}
     });
-  }
-  function safeInitial(name){
-    var n = (name || '').trim();
-    return n ? escapeHtml(n[0].toUpperCase()) : '?';
-  }
-  function formatTime(ts){
-    try{
-      return new Date(ts).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
-    }catch(e){ return ''; }
-  }
-  function setStatus(msg, autoClearMs){
-    statusEl.textContent = msg || '';
-    if(statusTimer){ clearTimeout(statusTimer); statusTimer = null; }
-    if(msg && autoClearMs !== false){
-      statusTimer = setTimeout(function(){ statusEl.textContent = ''; }, autoClearMs || 4000);
-    }
-  }
-  function showBanner(msg){
-    bannerTextEl.textContent = msg;
-    bannerEl.hidden = false;
-  }
-  bannerCloseEl.addEventListener('click', function(){ bannerEl.hidden = true; });
-
-  function autosize(){
-    textInput.style.height = 'auto';
-    textInput.style.height = Math.min(textInput.scrollHeight, 110) + 'px';
-  }
-  textInput.addEventListener('input', autosize);
-
-  function emptyStateHtml(){
-    return '<div id="empty"><div class="big-group"><span>😂</span><span>🤣</span><span>😜</span></div>' +
-      '<div class="empty-title">இன்னும் சைலன்ட் zone தான்!</div>' +
-      '<div class="empty-sub">முதல் கலாய் யார் ஆரம்பிக்கிறது? 👀</div></div>';
-  }
-
-  async function renderMessages(){
-    var ids = [];
-    var seen = {};
-    for(var i=0;i<messagesCache.length;i++){
-      var sid = messagesCache[i].senderId;
-      if(sid && !seen[sid]){ seen[sid] = true; ids.push(sid); }
-    }
-    var profiles = {};
-    if(userCap && ids.length){
-      try{ profiles = await userCap.profiles(ids); }catch(e){}
-    }
-    if(!messagesCache.length){
-      messagesEl.innerHTML = emptyStateHtml();
-      return;
-    }
-    var html = '';
-    for(var j=0;j<messagesCache.length;j++){
-      html += renderMessage(messagesCache[j], profiles);
-    }
-    var wasNearBottom = true;
-    var mainEl = messagesEl.closest('main');
-    if(mainEl){
-      wasNearBottom = (mainEl.scrollHeight - mainEl.scrollTop - mainEl.clientHeight) < 160;
-    }
-    messagesEl.innerHTML = html;
-    if(mainEl && wasNearBottom){
-      mainEl.scrollTop = mainEl.scrollHeight;
-    }
-  }
-
-  function renderMessage(m, profiles){
-    var mine = !!(myId && m.senderId === myId);
-    var p = (m.senderId && profiles[m.senderId]) || {name:'', avatarUrl:'', color:'#8a7f72'};
-    var name = p.name || 'நண்பர்';
-    var time = m.createdAt ? formatTime(m.createdAt) : '';
-    var bodyHtml = '';
-    var speakBtn = '';
-    if(m.type === 'image' && m.assetId){
-      bodyHtml = '<img class="msg-img" src="/_blob/' + encodeURIComponent(m.assetId) + '" alt="படம்" loading="lazy">';
-    } else {
-      var text = escapeHtml(m.text || '');
-      var voiceTag = m.viaVoice ? '<span class="voice-tag">🎙️</span>' : '';
-      bodyHtml = '<div class="msg-text">' + voiceTag + text + '</div>';
-      if(m.text){
-        speakBtn = '<button class="speak-btn" data-text="' + escapeHtml(m.text) + '" title="கேளுங்க" aria-label="குரலா கேளுங்க">🔊</button>';
-      }
-    }
-    var avatarHtml = '';
-    if(!mine){
-      avatarHtml = '<div class="avatar" style="background:' + (p.color || '#8a7f72') + '">' +
-        (p.avatarUrl ? '<img src="' + p.avatarUrl + '">' : safeInitial(name)) + '</div>';
-    }
-    var senderHtml = !mine ? '<div class="msg-sender">' + escapeHtml(name) + '</div>' : '';
-    var bubbleStyle = !mine ? ' style="--peer-color:' + (p.color || '#7b2ff7') + '"' : '';
-    return '<div class="msg-row' + (mine ? ' mine' : '') + '">' +
-      avatarHtml +
-      '<div class="msg-col">' +
-        senderHtml +
-        '<div class="bubble"' + bubbleStyle + '>' + bodyHtml + speakBtn + '</div>' +
-        '<div class="msg-time">' + time + '</div>' +
-      '</div>' +
-    '</div>';
-  }
-
-  messagesEl.addEventListener('click', function(e){
-    var btn = e.target.closest('.speak-btn');
-    if(btn){ speakText(btn.getAttribute('data-text')); }
-  });
-
-  function speakText(text){
-    if(!text || !('speechSynthesis' in window)) return;
-    try{
-      window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(text);
-      if(/[஀-௿]/.test(text)) u.lang = 'ta-IN';
-      window.speechSynthesis.speak(u);
-    }catch(e){}
-  }
-
-  function subscribeMessages(){
-    var q = db.collection('messages').orderBy('createdAt', 'desc').limit(MAX_MESSAGES);
-    var loadTimer = setTimeout(function(){
-      setStatus('மெசேஜ்கள் load ஆகுது, கொஞ்சம் நேரம் ஆகலாம்...', false);
-    }, 10000);
-    q.onSnapshot(function(snap){
-      clearTimeout(loadTimer);
-      if(statusEl.textContent.indexOf('load ஆகுது') === 0 || statusEl.textContent.indexOf('load ஆகுது') > -1){
-        setStatus('');
-      }
-      var docs = snap.docs.slice().reverse();
-      messagesCache = docs.map(function(d){
-        var data = d.data() || {};
-        data.id = d.id;
-        return data;
-      });
-      renderMessages();
-      if(snap.size >= MAX_MESSAGES && canWrite){
-        var oldest = snap.docs[snap.docs.length - 1];
-        if(oldest){
-          db.collection('messages').doc(oldest.id).delete().catch(function(){});
-        }
-      }
-    }, function(err){
-      clearTimeout(loadTimer);
-      setStatus('மெசேஜ்கள காட்ட முடியல (' + (err && err.code || 'error') + ')', false);
+    fb.onValue(fb.ref(db, 'presence'), snap => {
+      const people = [];
+      snap.forEach(u => { people.push([u.key, Object.values(u.val())[0]]); });
+      $('peerAvatars').innerHTML = people.slice(0, 8).map(([id, n]) =>
+        `<div class="peer-avatar" title="${esc(n)}" style="background:${colorOf(id)}">${initial(n)}</div>`).join('');
+      $('onlineCount').textContent = people.length ? people.length + ' பேர் இப்போ இங்க' : '';
     });
+  }catch(e){
+    emptyState('🙈', 'Connect ஆகல');
+    showBanner('பிழை: ' + (e.code || e.message));
   }
-
-  async function sendText(){
-    var text = textInput.value.trim();
-    if(!text) return;
-    if(!db){ setStatus('இப்போ அனுப்ப முடியல.'); return; }
-    text = replaceFoodWords(text);
-    textInput.value = '';
-    autosize();
-    var flag = viaVoiceFlag;
-    viaVoiceFlag = false;
-    sendBtn.classList.remove('sent');
-    void sendBtn.offsetWidth;
-    sendBtn.classList.add('sent');
-    try{
-      await db.collection('messages').add({
-        senderId: myId, type: 'text', text: text, viaVoice: flag, createdAt: Date.now()
-      });
-    }catch(err){
-      setStatus('அனுப்ப முடியல: ' + ((err && err.code) || 'error'));
-      textInput.value = text;
-    }
-  }
-  sendBtn.addEventListener('click', sendText);
-  textInput.addEventListener('keydown', function(e){
-    if(e.key === 'Enter' && !e.shiftKey){
-      e.preventDefault();
-      sendText();
-    }
-  });
-
-  var quickBarEl = document.getElementById('quickBar');
-  async function sendQuickEmoji(emoji, chip){
-    if(!db){ setStatus('இப்போ அனுப்ப முடியல.'); return; }
-    if(chip){
-      chip.style.animation = 'none';
-      void chip.offsetWidth;
-      chip.style.transform = 'scale(1.4) rotate(-10deg)';
-      setTimeout(function(){ chip.style.transform = ''; chip.style.animation = ''; }, 220);
-    }
-    sendBtn.classList.remove('sent');
-    void sendBtn.offsetWidth;
-    sendBtn.classList.add('sent');
-    try{
-      await db.collection('messages').add({
-        senderId: myId, type: 'text', text: emoji, viaVoice: false, createdAt: Date.now()
-      });
-    }catch(err){
-      setStatus('அனுப்ப முடியல: ' + ((err && err.code) || 'error'));
-    }
-  }
-  if(quickBarEl){
-    quickBarEl.addEventListener('click', function(e){
-      var chip = e.target.closest('.quick-chip');
-      if(chip){ sendQuickEmoji(chip.getAttribute('data-emoji'), chip); }
-    });
-  }
-
-  imageBtn.addEventListener('click', function(){ imageInput.click(); });
-  imageInput.addEventListener('change', async function(){
-    var file = imageInput.files && imageInput.files[0];
-    imageInput.value = '';
-    if(!file) return;
-    if(!assetsCap || !db){
-      setStatus('படம் அனுப்ப முடியல இந்த பக்கத்துல.');
-      return;
-    }
-    setStatus('படம் அனுப்பறது...', false);
-    try{
-      var res = await assetsCap.upload(file);
-      await db.collection('messages').add({
-        senderId: myId, type: 'image', assetId: res.id, createdAt: Date.now()
-      });
-      setStatus('');
-    }catch(err){
-      setStatus('படம் அனுப்ப முடியல: ' + ((err && err.code) || 'error'));
-    }
-  });
-
-  function wireDictation(){
-    if(!dictationCap){ micBtn.hidden = true; return; }
-    dictationCap.onState(function(e){
-      dictState = e.state;
-      micBtn.classList.toggle('listening', e.state === 'listening' || e.state === 'starting');
-      dictationPreviewEl.hidden = (e.state === 'idle');
-      if(e.state === 'idle'){
-        dictationPreviewEl.textContent = '';
-        if(e.reason === 'not_granted'){
-          setStatus('மைக் பேச இந்த சாட்டுக்கு அனுமதி கொடுங்க.');
-        } else if(e.reason === 'unavailable'){
-          micBtn.hidden = true;
-        }
-      }
-    });
-    dictationCap.onPartial(function(e){ dictationPreviewEl.textContent = e.text; });
-    dictationCap.onFinal(function(e){
-      viaVoiceFlag = true;
-      textInput.value = textInput.value + e.text;
-      autosize();
-    });
-    micBtn.addEventListener('click', async function(){
-      try{
-        if(dictState === 'listening' || dictState === 'starting'){
-          await dictationCap.stop();
-        } else {
-          await dictationCap.start();
-        }
-      }catch(err){
-        var code = err && err.code;
-        if(code === 'not_granted'){ setStatus('மைக் பேச இந்த சாட்டுக்கு அனுமதி கொடுங்க.'); }
-        else if(code === 'unavailable'){ micBtn.hidden = true; }
-      }
-    });
-  }
-
-  function wirePresence(){
-    if(!roomCap) return;
-    roomCap.presence({ here: true });
-    roomCap.onPeers(async function(change){
-      var peers = change.peers;
-      var ids = [];
-      var seen = {};
-      for(var i=0;i<peers.length;i++){
-        var by = peers[i].by;
-        if(by && !seen[by]){ seen[by] = true; ids.push(by); }
-      }
-      var profiles = {};
-      if(userCap && ids.length){
-        try{ profiles = await userCap.profiles(ids); }catch(e){}
-      }
-      var html = '';
-      var shown = peers.slice(0, 8);
-      for(var j=0;j<shown.length;j++){
-        var peer = shown[j];
-        var prof = peer.by ? profiles[peer.by] : null;
-        var name = (prof && prof.name) || (peer.isMe ? 'நீங்க' : 'நண்பர்');
-        var color = (prof && prof.color) || '#8a7f72';
-        var avatarUrl = prof && prof.avatarUrl;
-        html += '<div class="peer-avatar" title="' + escapeHtml(name) + '" style="background:' + color + '">' +
-          (avatarUrl ? '<img src="' + avatarUrl + '">' : safeInitial(name)) + '</div>';
-      }
-      peerAvatarsEl.innerHTML = html;
-      onlineCountEl.textContent = peers.length ? (peers.length + ' பேர் இப்போ இங்க') : '';
-    });
-  }
-
-  async function init(){
-    userCap = await claude.use('user');
-    db = await claude.use('db');
-    assetsCap = await claude.use('assets');
-    dictationCap = await claude.use('dictation');
-    roomCap = await claude.use('room');
-
-    if(userCap){
-      myId = await userCap.id();
-      var can = await userCap.can('data.write');
-      canWrite = can !== false;
-    }
-
-    if(!db){
-      showBanner('இந்த பக்கத்துல chat data load ஆகல. Owner/Editor கிட்ட கேளுங்க.');
-      sendBtn.disabled = true;
-      imageBtn.disabled = true;
-      textInput.disabled = true;
-      if(quickBarEl){ quickBarEl.querySelectorAll('.quick-chip').forEach(function(b){ b.disabled = true; }); }
-      messagesEl.innerHTML = emptyStateHtml();
-    } else {
-      subscribeMessages();
-      if(!myId){
-        showBanner('மெசேஜ் அனுப்பனும்னா இந்த பக்கத்துக்கு sign in பண்ணி, Contributor அனுமதி வேணும்.');
-      }
-    }
-
-    if(!assetsCap){ imageBtn.hidden = true; }
-    wireDictation();
-    wirePresence();
-  }
-
-  if(window.claude){
-    init();
-  } else {
-    messagesEl.innerHTML = '<div id="empty"><div class="big">🙈</div><div>இந்த பக்கம் claude.ai-ல திறந்தா தான் வேலை செய்யும்.</div></div>';
-  }
-})();
+}
+init();
 </script>
 
 </body></html>
