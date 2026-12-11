@@ -231,6 +231,10 @@
   }
   .speak-btn:hover{opacity:1;transform:scale(1.25) rotate(-8deg)}
   .msg-time{font-size:.66rem;color:var(--muted);margin:3px 4px 0}
+  .del-btn{
+    border:1px solid var(--border);background:var(--surface);color:var(--accent);cursor:pointer;
+    font:inherit;font-size:.72rem;border-radius:12px;padding:4px 10px;margin-left:8px;
+  }
 
   footer.band{
     background:var(--surface);border-top:1px solid var(--border);position:relative;
@@ -274,6 +278,30 @@
   #status{font-size:.76rem;color:var(--accent);min-height:16px;padding:0 2px;margin-top:4px}
   #status:empty{display:none}
 
+  .gear-btn{margin-left:auto;border:none;background:rgba(255,255,255,.25);border-radius:50%;width:36px;height:36px;cursor:pointer;font-size:1.05rem}
+  .panel{background:var(--surface);color:var(--fg);border:1px solid var(--border);border-radius:16px;padding:10px;margin-bottom:8px}
+  .tabs{display:flex;gap:6px;margin-bottom:8px}
+  .pill{border:1px solid var(--border);background:var(--bubble-theirs);color:var(--fg);border-radius:14px;padding:6px 12px;cursor:pointer;font:inherit;font-size:.8rem;text-decoration:none}
+  .pill.on{background:var(--accent2);color:#fff}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:2px;max-height:180px;overflow-y:auto}
+  .grid button{border:none;background:transparent;cursor:pointer;font-size:1.4rem;padding:4px 0}
+  .grid.stickers{grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px}
+  .sticker-cell{position:relative}
+  .sticker-cell img{width:64px;height:64px;object-fit:contain;display:block;margin:auto}
+  .grid .sticker-x{position:absolute;top:0;right:0;font-size:.75rem;color:var(--muted)}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+  .swatch{width:32px;height:32px;border-radius:50%;border:2px solid var(--border);cursor:pointer}
+  header .panel{margin:0}
+  .msg-sticker{width:140px;height:140px;object-fit:contain;display:block}
+  .msg-row .bubble.sticker{background:none;box-shadow:none;border:none;padding:0}
+  .msg-sender,.avatar,.peer-avatar[data-uid]{cursor:pointer}
+  main.band.has-wallpaper{background-size:cover;background-position:center}
+  .has-wallpaper .floaties{display:none}
+  .has-wallpaper .msg-time,.has-wallpaper .msg-sender{background:var(--surface);border-radius:10px;padding:2px 8px;width:fit-content}
+
+  .groupbar{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+  .groupbar .pill{flex:0 0 auto;white-space:nowrap}
+
   @media (max-width:420px){
     .msg-col{max-width:82%}
   }
@@ -284,12 +312,37 @@
     <div class="band-inner">
       <div class="title-row">
         <span class="dot"></span>
-        <h1>நண்பர்கள் சாட்</h1>
+        <h1 id="roomTitle">நண்பர்கள் சாட்</h1>
         <span class="spark" aria-hidden="true">✨</span>
+        <button id="gearBtn" class="gear-btn" title="Settings" aria-label="Settings">⚙️</button>
       </div>
+      <nav class="groupbar" aria-label="Groups">
+        <span id="groupList" style="display:contents"></span>
+        <button class="pill" id="newGroup" disabled>➕ புது group</button>
+        <button class="pill" id="joinGroup" disabled>🔗 Join</button>
+        <button class="pill" id="inviteBtn" hidden>📨 Invite</button>
+      </nav>
       <div class="presence-row">
         <div class="peer-avatars" id="peerAvatars"></div>
         <span id="onlineCount"></span>
+      </div>
+      <div id="settings" class="panel" hidden>
+        <div class="row" style="margin-top:0">
+          <button class="pill" id="myNameBtn">✏️ என் nickname</button>
+          <button class="pill" id="wallBtn">🖼️ Wallpaper photo</button>
+          <button class="pill" id="wallReset">↩️ Reset</button>
+          <input id="wallInput" type="file" accept="image/*" hidden>
+          <button class="pill" id="leaveGroup" hidden>🚪 Group-ஐ விட்டு போ</button>
+        </div>
+        <div class="row" id="swatches">
+          <button class="swatch" data-color="#ffe3ef" style="background:#ffe3ef" aria-label="pink"></button>
+          <button class="swatch" data-color="#dff7ef" style="background:#dff7ef" aria-label="green"></button>
+          <button class="swatch" data-color="#e0eeff" style="background:#e0eeff" aria-label="blue"></button>
+          <button class="swatch" data-color="#fff3cf" style="background:#fff3cf" aria-label="yellow"></button>
+          <button class="swatch" data-color="#1b1430" style="background:#1b1430" aria-label="dark"></button>
+          <label class="pill">எந்த color-உம் <input id="colorInput" type="color" value="#ffe3ef"></label>
+        </div>
+        <div class="row"><small>ஒருத்தருக்கு nickname வைக்க, அவங்க பேர் அல்லது வட்டத்தை அழுத்துங்க.</small></div>
       </div>
       <div id="banner" hidden>
         <span id="bannerText"></span>
@@ -309,12 +362,28 @@
 
   <footer class="band">
     <div class="band-inner">
+      <div id="picker" class="panel" hidden>
+        <div class="tabs">
+          <button class="pill on" id="emojiTab">Emoji</button>
+          <button class="pill" id="stickerTab">Stickers</button>
+        </div>
+        <div id="emojiGrid" class="grid"></div>
+        <div id="stickerPane" hidden>
+          <div id="stickerGrid" class="grid stickers"></div>
+          <div class="row">
+            <button class="pill" id="addSticker">➕ Sticker சேர்</button>
+            <a class="pill" href="https://www.google.com/search?tbm=isch&q=whatsapp+stickers+png" target="_blank" rel="noopener">🔍 Google-ல தேடு</a>
+            <input id="stickerInput" type="file" accept="image/png,image/webp,image/gif,image/jpeg" multiple hidden>
+          </div>
+        </div>
+      </div>
       <div class="composer">
+        <button id="emojiBtn" class="icon-btn" title="Emoji, Sticker" aria-label="Emoji, Sticker">😊</button>
         <button id="imageBtn" class="icon-btn" title="படம் அனுப்பு" aria-label="படம் அனுப்பு">🖼️</button>
         <input id="imageInput" type="file" accept="image/*" hidden>
         <button id="cancelBtn" class="icon-btn" title="ரத்து செய்" aria-label="ரத்து செய்" hidden>✕</button>
         <button id="micBtn" class="icon-btn" title="வாய்ஸ் மெசேஜ்" aria-label="வாய்ஸ் மெசேஜ்">🎙️</button>
-        <textarea id="textInput" rows="1" placeholder="மெசேஜ் டைப் பண்ணுங்க..."></textarea>
+        <textarea id="textInput" rows="1" placeholder="மெசேஜ்..."></textarea>
         <button id="sendBtn" class="send-btn" title="அனுப்பு" aria-label="அனுப்பு">➤</button>
       </div>
       <div id="status"></div>
@@ -337,7 +406,7 @@ const SDK = 'https://www.gstatic.com/firebasejs/12.11.0/';
 const $ = id => document.getElementById(id);
 const messagesEl = $('messages'), textInput = $('textInput'), sendBtn = $('sendBtn'),
       imageBtn = $('imageBtn'), imageInput = $('imageInput'), micBtn = $('micBtn'),
-      cancelBtn = $('cancelBtn'), statusEl = $('status'),
+      cancelBtn = $('cancelBtn'), emojiBtn = $('emojiBtn'), statusEl = $('status'),
       mainEl = document.querySelector('main');
 
 let fb = null, db = null, myId = null, myName = '', statusTimer;
@@ -398,7 +467,7 @@ function showBanner(msg){ $('bannerText').textContent = msg; $('banner').hidden 
 $('bannerClose').onclick = () => $('banner').hidden = true;
 
 function setEnabled(on){
-  [sendBtn, imageBtn, micBtn, textInput].forEach(e => e.disabled = !on);
+  [sendBtn, imageBtn, micBtn, emojiBtn, textInput].forEach(e => e.disabled = !on);
 }
 function emptyState(icon, title){
   messagesEl.innerHTML = `<div id="empty"><div class="big">${icon}</div><div class="empty-title">${title}</div></div>`;
@@ -425,34 +494,63 @@ function playerFor(m){
   return el;
 }
 
+function load(key, fallback){
+  try{ return JSON.parse(localStorage.getItem(key)) ?? fallback; }catch(e){ return fallback; }
+}
+function save(key, value){
+  try{ localStorage.setItem(key, JSON.stringify(value)); return true; }
+  catch(e){ setStatus('Phone-ல save பண்ண இடம் இல்ல'); return false; }
+}
+// nickname-கள் உங்க phone-ல மட்டும் இருக்கும்
+const nicknames = load('chatNicknames', {});
+const nameOf = (uid, fallback) => Object.hasOwn(nicknames, uid) ? nicknames[uid] : fallback;
+const STICKER_RE = /^data:image\/(?:png|webp|gif|jpeg);base64,[A-Za-z0-9+\/=]+$/;
+let lastList = null, lastPeople = [];
+
 function render(list){
+  lastList = list;
+  // delete ஆன வாய்ஸ் play ஆயிட்டு இருந்தா நிறுத்து
+  const keys = new Set(list.map(m => m.key));
+  players.forEach((el, key) => {
+    if(!keys.has(key)){ el.pause(); URL.revokeObjectURL(el.src); players.delete(key); }
+  });
   if(!list.length) return emptyState('😜', 'முதல் கலாய் யார் ஆரம்பிக்கிறது? 👀');
   const nearBottom = mainEl.scrollHeight - mainEl.scrollTop - mainEl.clientHeight < 160;
   messagesEl.innerHTML = list.map(m => {
     const mine = m.uid === myId;
     const isImg = m.type === 'image' && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(m.image || '');
+    const isSticker = m.type === 'sticker' && STICKER_RE.test(m.image || '');
+    const name = nameOf(m.uid, m.name);
     let body;
-    if(isImg) body = `<img class="msg-img" src="${m.image}" alt="படம்">`;
+    if(isSticker) body = `<img class="msg-sticker" src="${m.image}" alt="sticker">`;
+    else if(isImg) body = `<img class="msg-img" src="${m.image}" alt="படம்">`;
     else if(m.type === 'audio') body = `<span data-audio="${esc(m.key)}">வாய்ஸ் மெசேஜ் play ஆகல</span>`;
     else body = `<div class="msg-text">${m.viaVoice ? '<span class="voice-tag">🎙️</span>' : ''}${esc(m.text)}</div>` +
       `<button class="speak-btn" data-text="${esc(m.text)}" aria-label="குரலா கேளுங்க">🔊</button>`;
     const time = new Date(m.createdAt).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
     return `<div class="msg-row${mine ? ' mine' : ''}">` +
-      (mine ? '' : `<div class="avatar" style="background:${colorOf(m.uid)}">${initial(m.name)}</div>`) +
-      `<div class="msg-col">${mine ? '' : `<div class="msg-sender">${esc(m.name)}</div>`}` +
-      `<div class="bubble" style="${mine ? '' : '--peer-color:' + colorOf(m.uid)}">${body}</div>` +
-      `<div class="msg-time">${time}</div></div></div>`;
+      (mine ? '' : `<div class="avatar" data-uid="${esc(m.uid)}" data-name="${esc(m.name)}" style="background:${colorOf(m.uid)}">${initial(name)}</div>`) +
+      `<div class="msg-col">${mine ? '' : `<div class="msg-sender" data-uid="${esc(m.uid)}" data-name="${esc(m.name)}">${esc(name)}</div>`}` +
+      `<div class="bubble${isSticker ? ' sticker' : ''}" style="${mine ? '' : '--peer-color:' + colorOf(m.uid)}">${body}</div>` +
+      `<div class="msg-time">${time}` +
+      (mine ? `<button class="del-btn" data-key="${esc(m.key)}">🗑️ Delete</button>` : '') +
+      `</div></div></div>`;
   }).join('');
   const byKey = new Map(list.map(m => [m.key, m]));
   messagesEl.querySelectorAll('[data-audio]').forEach(slot => {
     const el = playerFor(byKey.get(slot.dataset.audio));
     if(el) slot.replaceWith(el);
   });
-  players.forEach((el, key) => {
-    if(!byKey.has(key)){ el.pause(); URL.revokeObjectURL(el.src); players.delete(key); }
-  });
   if(nearBottom) mainEl.scrollTop = mainEl.scrollHeight;
 }
+
+// என் மெசேஜை எல்லாருக்கும் delete பண்ணு
+messagesEl.addEventListener('click', async e => {
+  const d = e.target.closest('.del-btn');
+  if(!d || !confirm('இந்த மெசேஜை எல்லாருக்கும் delete பண்ணவா?')) return;
+  try{ await fb.remove(fb.ref(db, base + 'messages/' + d.dataset.key)); }
+  catch(err){ setStatus('Delete ஆகல: ' + (err.code || err.message)); }
+});
 
 messagesEl.addEventListener('click', e => {
   const b = e.target.closest('.speak-btn');
@@ -463,10 +561,66 @@ messagesEl.addEventListener('click', e => {
   speechSynthesis.speak(u);
 });
 
+// ஒவ்வொரு group-க்கும் தனி இடம். '' = பழைய பொது group
+const ROOM_RE = /^[A-Za-z0-9]{20}$/;
+const roomIn = text => /#g=([A-Za-z0-9]{20})(?![A-Za-z0-9])/.exec(text)?.[1];
+let storedRoom = '';
+try{ storedRoom = localStorage.getItem('chatRoom') || ''; }catch(e){}
+const wanted = roomIn(location.hash) || storedRoom;
+const room = ROOM_RE.test(wanted) ? wanted : '';
+const base = room ? `rooms/${room}/` : '';
+let groups = load('chatGroups', []).filter(g => ROOM_RE.test(g?.id));
+
+function goTo(id){
+  try{ localStorage.setItem('chatRoom', id); }catch(e){}
+  history.replaceState(null, '', location.pathname + location.search + (id ? '#g=' + id : ''));
+  location.reload();
+}
+function renderGroups(){
+  const current = groups.find(g => g.id === room);
+  $('groupList').innerHTML = [{ id:'', name:'பொது' }, ...groups].map(g =>
+    `<button class="pill${g.id === room ? ' on' : ''}" data-room="${g.id}">${esc(g.name)}</button>`).join('');
+  if(current) $('roomTitle').textContent = current.name;
+  $('inviteBtn').hidden = $('leaveGroup').hidden = !current;
+}
+$('groupList').onclick = e => {
+  const b = e.target.closest('[data-room]');
+  if(b && b.dataset.room !== room) goTo(b.dataset.room);
+};
+window.addEventListener('hashchange', () => { const id = roomIn(location.hash); if(id && id !== room) goTo(id); });
+
+$('newGroup').onclick = async () => {
+  const name = (prompt('Group பேர்? (உதா: College, Office)') || '').trim().slice(0, 30);
+  if(!name) return;
+  const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  const id = [...crypto.getRandomValues(new Uint8Array(20))].map(n => abc[n % abc.length]).join('');
+  try{
+    await fb.set(fb.ref(db, `rooms/${id}/info`), { name, by: myId, createdAt: fb.serverTimestamp() });
+    if(save('chatGroups', [...groups, { id, name }])) goTo(id);
+  }catch(e){ setStatus('Group உருவாக்க முடியல: ' + (e.code || e.message)); }
+};
+$('joinGroup').onclick = () => {
+  const text = (prompt('Invite link-ஐ இங்க paste பண்ணுங்க') || '').trim();
+  if(!text) return;
+  const id = roomIn(text);
+  if(id) goTo(id); else setStatus('Invite link சரியா இல்ல');
+};
+$('inviteBtn').onclick = async () => {
+  const link = location.origin + location.pathname + '#g=' + room;
+  try{
+    if(navigator.share) await navigator.share({ title: $('roomTitle').textContent, url: link });
+    else { await navigator.clipboard.writeText(link); setStatus('Invite link copy ஆச்சு'); }
+  }catch(e){ if(e.name !== 'AbortError') prompt('இந்த link-ஐ copy பண்ணுங்க', link); }
+};
+$('leaveGroup').onclick = () => {
+  if(!confirm('இந்த group-ஐ உங்க list-ல இருந்து நீக்கவா?')) return;
+  if(save('chatGroups', groups.filter(g => g.id !== room))) goTo('');
+};
+
 async function send(data){
   if(!myId) return false;
   try{
-    await fb.push(fb.ref(db, 'messages'),
+    await fb.push(fb.ref(db, base + 'messages'),
       { uid: myId, name: myName, createdAt: fb.serverTimestamp(), ...data });
     return true;
   }catch(e){ setStatus('அனுப்ப முடியல: ' + (e.code || e.message)); return false; }
@@ -524,6 +678,7 @@ function resetRecordingUI(){
   micBtn.textContent = '🎙️';
   cancelBtn.hidden = true;
   imageBtn.hidden = false;
+  emojiBtn.hidden = false;
 }
 
 function stopRecording(sendIt){
@@ -571,6 +726,8 @@ async function startRecording(){
     micBtn.textContent = '⏹️';
     cancelBtn.hidden = false;
     imageBtn.hidden = true;
+    emojiBtn.hidden = true;
+    $('picker').hidden = true;
     const began = Date.now();
     const tick = () => {
       const s = Math.floor((Date.now() - began) / 1000);
@@ -590,7 +747,116 @@ if(!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) micBtn.hidden
 else micBtn.onclick = () => recorder ? stopRecording(true) : startRecording();
 cancelBtn.onclick = () => stopRecording(false);
 
+function renderPeople(people){
+  lastPeople = people;
+  $('peerAvatars').innerHTML = people.slice(0, 8).map(([id, n]) =>
+    `<div class="peer-avatar"${id === myId ? '' : ` data-uid="${esc(id)}" data-name="${esc(n)}"`} title="${esc(nameOf(id, n))}" style="background:${colorOf(id)}">${initial(nameOf(id, n))}</div>`).join('');
+  $('onlineCount').textContent = people.length ? people.length + ' பேர் இப்போ இங்க' : '';
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-uid]');
+  if(!t) return;
+  const { uid, name } = t.dataset;
+  const n = prompt(`${name} - இவங்களுக்கு என்ன nickname? (காலியா விட்டா பழைய பேர்)`, nameOf(uid, name));
+  if(n === null) return;
+  if(n.trim()) nicknames[uid] = n.trim().slice(0, 30);
+  else delete nicknames[uid];
+  save('chatNicknames', nicknames);
+  if(lastList) render(lastList);
+  renderPeople(lastPeople);
+});
+
+// Emoji
+const EMOJIS = '😀 😃 😄 😁 😆 😅 🤣 😂 🙂 😉 😊 😇 🥰 😍 🤩 😘 😋 😛 😜 🤪 🤑 🤗 🤭 🤫 🤔 🤐 😐 😑 😶 😏 😒 🙄 😬 😌 😔 😪 😴 😷 🤒 🤢 🤮 🥵 🥶 🥴 😵 🤯 🥳 😎 🤓 😕 😟 🙁 😮 😲 😳 🥺 😨 😰 😢 😭 😱 😖 😞 😓 😩 🥱 😤 😡 🤬 😈 💀 💩 🤡 👻 👽 🤖 🙈 🙉 🙊 👍 👎 👌 ✌️ 🤞 🤟 🤙 👈 👉 👆 👇 ✋ 👋 👏 🙌 🤝 🙏 💪 👀 ❤️ 🧡 💛 💚 💙 💜 🖤 💔 💕 💯 💥 💦 💤 🔥 ✨ ⭐ 🌟 🎉 🎊 🎁 🎂 🎈 🏆 🏏 ⚽ 🎮 🎵 🎬 📸 📱 💻 📚 ✏️ 💰 🚗 🏍️ 🚌 ✈️ 🏠 🌈 ☀️ 🌙 🌧️ 🌸 🌹 🌴 🐶 🐱 🐵 🦁 🐘 🍕 🍔 🍟 🍛 🍗 🍜 🍫 🍦 🍰 🥭 🍌 ☕ 🍵 🥤'.split(' ');
+$('emojiGrid').innerHTML = EMOJIS.map(e => `<button data-emoji="${e}">${e}</button>`).join('');
+$('emojiGrid').onclick = e => {
+  const b = e.target.closest('[data-emoji]');
+  if(!b) return;
+  textInput.setRangeText(b.dataset.emoji, textInput.selectionStart, textInput.selectionEnd, 'end');
+  autosize();
+};
+emojiBtn.onclick = () => $('picker').hidden = !$('picker').hidden;
+function showTab(stickersOn){
+  $('emojiGrid').hidden = stickersOn;
+  $('stickerPane').hidden = !stickersOn;
+  $('emojiTab').classList.toggle('on', !stickersOn);
+  $('stickerTab').classList.toggle('on', stickersOn);
+}
+$('emojiTab').onclick = () => showTab(false);
+$('stickerTab').onclick = () => showTab(true);
+
+// Sticker-கள்: download பண்ண படத்தை சேர்த்து, அழுத்தி அனுப்பலாம்
+let stickers = load('chatStickers', []).filter(u => STICKER_RE.test(u));
+function renderStickers(){
+  $('stickerGrid').innerHTML = stickers.map((u, i) =>
+    `<div class="sticker-cell"><button data-send="${i}" aria-label="sticker அனுப்பு"><img src="${u}" alt=""></button>` +
+    `<button class="sticker-x" data-remove="${i}" aria-label="sticker நீக்கு">✕</button></div>`).join('') ||
+    '<small style="grid-column:1/-1">இன்னும் sticker இல்ல. Download பண்ணி, ➕ அழுத்தி சேருங்க.</small>';
+}
+renderStickers();
+$('stickerGrid').onclick = e => {
+  const r = e.target.closest('[data-remove]');
+  if(r){ stickers.splice(+r.dataset.remove, 1); save('chatStickers', stickers); return renderStickers(); }
+  const b = e.target.closest('[data-send]');
+  if(b){ $('picker').hidden = true; send({ type:'sticker', image: stickers[+b.dataset.send] }); }
+};
+const readURL = blob => new Promise((resolve, reject) => {
+  const r = new FileReader();
+  r.onload = () => resolve(r.result);
+  r.onerror = () => reject(r.error);
+  r.readAsDataURL(blob);
+});
+function draw(bmp, size, type, q){
+  const k = Math.min(1, size / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  return c.toDataURL(type, q);
+}
+$('addSticker').onclick = () => $('stickerInput').click();
+$('stickerInput').onchange = async () => {
+  const files = [...$('stickerInput').files];
+  $('stickerInput').value = '';
+  for(const file of files){
+    try{
+      // சின்ன file-ஐ அப்படியே வைக்கிறோம் (animation போகாது)
+      const url = file.size <= 300000 ? await readURL(file)
+        : draw(await createImageBitmap(file), 320, 'image/webp', .8);
+      if(!STICKER_RE.test(url) || url.length > 450000) throw new Error();
+      if(stickers.length >= 30){ setStatus('30 sticker தான் வைக்கலாம். பழசை நீக்குங்க.'); break; }
+      if(!save('chatStickers', [url, ...stickers])) break;
+      stickers.unshift(url);
+    }catch(e){ setStatus('இந்த sticker சேர்க்க முடியல'); }
+  }
+  renderStickers();
+};
+
+// Wallpaper: உங்க phone-ல மட்டும்
+function applyWallpaper(w){
+  const photo = /^data:image\/jpeg;base64,/.test(w?.photo || '');
+  mainEl.style.background = photo ? `url("${w.photo}") center / cover` : (w?.color || '');
+  mainEl.classList.toggle('has-wallpaper', !!(photo || w?.color));
+}
+function setWallpaper(w){ applyWallpaper(w); save('chatWallpaper', w); }
+applyWallpaper(load('chatWallpaper', null));
+$('gearBtn').onclick = () => $('settings').hidden = !$('settings').hidden;
+$('wallBtn').onclick = () => $('wallInput').click();
+$('wallInput').onchange = async () => {
+  const file = $('wallInput').files[0];
+  $('wallInput').value = '';
+  if(!file) return;
+  try{ setWallpaper({ photo: draw(await createImageBitmap(file), 1400, 'image/jpeg', .7) }); }
+  catch(e){ setStatus('Wallpaper set ஆகல'); }
+};
+$('swatches').addEventListener('click', e => {
+  const c = e.target.closest('[data-color]');
+  if(c) setWallpaper({ color: c.dataset.color });
+});
+$('colorInput').oninput = e => setWallpaper({ color: e.target.value });
+$('wallReset').onclick = () => setWallpaper(null);
+
 async function init(){
+  renderGroups();
   setEnabled(false);
   emptyState('💬', 'ஏற்றுகிறது...');
   try{
@@ -608,23 +874,43 @@ async function init(){
     }
 
     myId = (await auth.signInAnonymously(auth.getAuth(instance))).user.uid;
+    $('newGroup').disabled = $('joinGroup').disabled = false;
+
+    // link மூலமா வந்தா group-ஐ list-ல சேர்
+    if(room && !groups.some(g => g.id === room)){
+      const info = (await fb.get(fb.ref(db, base + 'info'))).val();
+      if(!info){
+        emptyState('🙈', 'இந்த group இல்ல');
+        try{ localStorage.removeItem('chatRoom'); }catch(e){}
+        return;
+      }
+      groups.push({ id: room, name: String(info.name).slice(0, 30) });
+      save('chatGroups', groups);
+    }
+    try{ localStorage.setItem('chatRoom', room); }catch(e){}
+    renderGroups();
     setEnabled(true);
 
-    fb.onValue(fb.query(fb.ref(db, 'messages'), fb.limitToLast(60)),
+    fb.onValue(fb.query(fb.ref(db, base + 'messages'), fb.limitToLast(60)),
       snap => { const list = []; snap.forEach(c => { list.push({ ...c.val(), key: c.key }); }); render(list); },
       err => showBanner('மெசேஜ் load ஆகல: ' + err.message));
 
-    const mine = fb.push(fb.ref(db, 'presence/' + myId));
+    const mine = fb.push(fb.ref(db, base + 'presence/' + myId));
     fb.onValue(fb.ref(db, '.info/connected'), async s => {
       if(!s.val()) return;
       try{ await fb.onDisconnect(mine).remove(); await fb.set(mine, myName); }catch(e){}
     });
-    fb.onValue(fb.ref(db, 'presence'), snap => {
+    $('myNameBtn').onclick = async () => {
+      const n = (prompt('உங்க புது nickname?', myName) || '').trim().slice(0, 30);
+      if(!n) return;
+      myName = n;
+      try{ localStorage.setItem('chatName', n); }catch(e){}
+      try{ await fb.set(mine, n); }catch(e){}
+    };
+    fb.onValue(fb.ref(db, base + 'presence'), snap => {
       const people = [];
-      snap.forEach(u => { people.push([u.key, Object.values(u.val())[0]]); });
-      $('peerAvatars').innerHTML = people.slice(0, 8).map(([id, n]) =>
-        `<div class="peer-avatar" title="${esc(n)}" style="background:${colorOf(id)}">${initial(n)}</div>`).join('');
-      $('onlineCount').textContent = people.length ? people.length + ' பேர் இப்போ இங்க' : '';
+      snap.forEach(u => { people.push([u.key, Object.values(u.val()).pop()]); });
+      renderPeople(people);
     });
   }catch(e){
     emptyState('🙈', 'Connect ஆகல');
