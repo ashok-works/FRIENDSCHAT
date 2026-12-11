@@ -209,7 +209,7 @@
   .bubble{
     border-radius:18px;padding:9px 13px;display:flex;align-items:flex-end;gap:6px;
     background:var(--bubble-theirs);color:var(--bubble-theirs-fg);
-    min-width:0;word-break:break-word;
+    min-width:0;max-width:100%;word-break:break-word;
     box-shadow:0 2px 8px rgba(123,47,247,.08);
     transition:transform .15s ease;
   }
@@ -224,6 +224,7 @@
   .msg-text{font-size:.92rem;line-height:1.4;white-space:pre-wrap}
   .voice-tag{margin-right:3px}
   .msg-img{max-width:220px;max-height:260px;border-radius:14px;display:block;object-fit:cover}
+  .msg-audio{display:block;width:230px;max-width:100%;height:40px}
   .speak-btn{
     border:none;background:transparent;cursor:pointer;font-size:.95rem;flex-shrink:0;
     color:inherit;opacity:.8;padding:0;line-height:1;transition:transform .15s ease;
@@ -237,37 +238,6 @@
   footer .band-inner{
     padding-block:10px max(10px, env(safe-area-inset-bottom,0px));
   }
-  #dictationPreview{
-    font-size:.8rem;color:var(--muted);font-style:italic;padding:0 2px 6px;min-height:0;
-  }
-  #dictationPreview:empty{display:none}
-
-  .quickbar{
-    display:flex;gap:9px;overflow-x:auto;padding:2px 2px 9px;
-    scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;
-  }
-  .quickbar::-webkit-scrollbar{display:none}
-  .quick-chip{
-    flex:0 0 auto;scroll-snap-align:start;
-    width:42px;height:42px;border-radius:14px;border:none;cursor:pointer;
-    font-size:1.35rem;display:flex;align-items:center;justify-content:center;
-    color:#fff;box-shadow:0 3px 9px rgba(123,47,247,.22);
-    animation:chipFloat 2.6s ease-in-out infinite;
-    transition:transform .18s cubic-bezier(.34,1.56,.64,1);
-  }
-  @keyframes chipFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-  .quick-chip:hover{transform:scale(1.15) rotate(-6deg)}
-  .quick-chip:active{transform:scale(.85) rotate(8deg)}
-  .quick-chip:nth-child(10n+1){background:linear-gradient(135deg, var(--pink), var(--yellow));animation-delay:0s}
-  .quick-chip:nth-child(10n+2){background:linear-gradient(135deg, var(--purple), var(--teal));animation-delay:.2s}
-  .quick-chip:nth-child(10n+3){background:linear-gradient(135deg, var(--yellow), var(--pink));animation-delay:.4s}
-  .quick-chip:nth-child(10n+4){background:linear-gradient(135deg, var(--teal), var(--purple));animation-delay:.6s}
-  .quick-chip:nth-child(10n+5){background:linear-gradient(135deg, var(--pink), var(--purple));animation-delay:.8s}
-  .quick-chip:nth-child(10n+6){background:linear-gradient(135deg, var(--yellow), var(--teal));animation-delay:1s}
-  .quick-chip:nth-child(10n+7){background:linear-gradient(135deg, var(--purple), var(--pink));animation-delay:1.2s}
-  .quick-chip:nth-child(10n+8){background:linear-gradient(135deg, var(--teal), var(--yellow));animation-delay:1.4s}
-  .quick-chip:nth-child(10n+9){background:linear-gradient(135deg, var(--pink), var(--teal));animation-delay:1.6s}
-  .quick-chip:nth-child(10n+10){background:linear-gradient(135deg, var(--purple), var(--yellow));animation-delay:1.8s}
 
   .composer{display:flex;align-items:flex-end;gap:6px}
   .icon-btn{
@@ -300,13 +270,6 @@
   }
   .send-btn:hover{transform:scale(1.1) rotate(12deg)}
   .send-btn:active{transform:scale(.88) rotate(20deg)}
-  .send-btn.sent{animation:sendBurst .4s ease}
-  @keyframes sendBurst{
-    0%{transform:scale(1) rotate(0)}
-    40%{transform:scale(.8) rotate(-18deg)}
-    70%{transform:scale(1.25) rotate(18deg)}
-    100%{transform:scale(1) rotate(0)}
-  }
   .send-btn:disabled,.icon-btn:disabled{opacity:.4;cursor:not-allowed;animation:none}
   #status{font-size:.76rem;color:var(--accent);min-height:16px;padding:0 2px;margin-top:4px}
   #status:empty{display:none}
@@ -346,23 +309,11 @@
 
   <footer class="band">
     <div class="band-inner">
-      <div class="quickbar" id="quickBar" aria-label="உணவு emoji quick send">
-        <button class="quick-chip" data-emoji="🍜" title="நூடுல்ஸ்">🍜</button>
-        <button class="quick-chip" data-emoji="🥟" title="சமோசா">🥟</button>
-        <button class="quick-chip" data-emoji="🍕" title="பீட்சா">🍕</button>
-        <button class="quick-chip" data-emoji="🍔" title="பர்கர்">🍔</button>
-        <button class="quick-chip" data-emoji="🍛" title="பிரியாணி">🍛</button>
-        <button class="quick-chip" data-emoji="🥞" title="தோசை">🥞</button>
-        <button class="quick-chip" data-emoji="☕" title="காபி">☕</button>
-        <button class="quick-chip" data-emoji="🍦" title="ஐஸ்கிரீம்">🍦</button>
-        <button class="quick-chip" data-emoji="🎂" title="கேக்">🎂</button>
-        <button class="quick-chip" data-emoji="🥭" title="மாம்பழம்">🥭</button>
-      </div>
-      <div id="dictationPreview"></div>
       <div class="composer">
         <button id="imageBtn" class="icon-btn" title="படம் அனுப்பு" aria-label="படம் அனுப்பு">🖼️</button>
         <input id="imageInput" type="file" accept="image/*" hidden>
-        <button id="micBtn" class="icon-btn" title="பேசி எழுது" aria-label="பேசி எழுது">🎙️</button>
+        <button id="cancelBtn" class="icon-btn" title="ரத்து செய்" aria-label="ரத்து செய்" hidden>✕</button>
+        <button id="micBtn" class="icon-btn" title="வாய்ஸ் மெசேஜ்" aria-label="வாய்ஸ் மெசேஜ்">🎙️</button>
         <textarea id="textInput" rows="1" placeholder="மெசேஜ் டைப் பண்ணுங்க..."></textarea>
         <button id="sendBtn" class="send-btn" title="அனுப்பு" aria-label="அனுப்பு">➤</button>
       </div>
@@ -386,10 +337,10 @@ const SDK = 'https://www.gstatic.com/firebasejs/12.11.0/';
 const $ = id => document.getElementById(id);
 const messagesEl = $('messages'), textInput = $('textInput'), sendBtn = $('sendBtn'),
       imageBtn = $('imageBtn'), imageInput = $('imageInput'), micBtn = $('micBtn'),
-      statusEl = $('status'), previewEl = $('dictationPreview'), quickBar = $('quickBar'),
+      cancelBtn = $('cancelBtn'), statusEl = $('status'),
       mainEl = document.querySelector('main');
 
-let fb = null, db = null, myId = null, myName = '', viaVoice = false, statusTimer;
+let fb = null, db = null, myId = null, myName = '', statusTimer;
 
   var FOOD_EMOJI = {
     'noodles':'🍜','noodle':'🍜','நூடுல்ஸ்':'🍜','நூடுல்':'🍜',
@@ -447,10 +398,31 @@ function showBanner(msg){ $('bannerText').textContent = msg; $('banner').hidden 
 $('bannerClose').onclick = () => $('banner').hidden = true;
 
 function setEnabled(on){
-  [sendBtn, imageBtn, textInput, ...quickBar.querySelectorAll('button')].forEach(e => e.disabled = !on);
+  [sendBtn, imageBtn, micBtn, textInput].forEach(e => e.disabled = !on);
 }
 function emptyState(icon, title){
   messagesEl.innerHTML = `<div id="empty"><div class="big">${icon}</div><div class="empty-title">${title}</div></div>`;
+}
+
+// ஒவ்வொரு வாய்ஸ் மெசேஜுக்கும் ஒரே player; புது மெசேஜ் வந்தாலும் play நிக்காது
+const players = new Map();
+const AUDIO_RE = /^data:(audio\/(?:webm|mp4|ogg))(?:;codecs=[\w.,"-]+)?;base64,([A-Za-z0-9+\/=]+)$/;
+
+function playerFor(m){
+  let el = players.get(m.key);
+  if(el) return el;
+  const match = AUDIO_RE.exec(m.audio || '');
+  if(!match) return null;
+  let bytes;
+  try{ bytes = Uint8Array.from(atob(match[2]), c => c.charCodeAt(0)); }catch(e){ return null; }
+  el = document.createElement('audio');
+  el.className = 'msg-audio';
+  el.controls = true;
+  el.preload = 'metadata';
+  el.src = URL.createObjectURL(new Blob([bytes], { type: match[1] }));
+  el.addEventListener('play', () => players.forEach(o => { if(o !== el) o.pause(); }));
+  players.set(m.key, el);
+  return el;
 }
 
 function render(list){
@@ -459,10 +431,11 @@ function render(list){
   messagesEl.innerHTML = list.map(m => {
     const mine = m.uid === myId;
     const isImg = m.type === 'image' && /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(m.image || '');
-    const body = isImg
-      ? `<img class="msg-img" src="${m.image}" alt="படம்">`
-      : `<div class="msg-text">${m.viaVoice ? '<span class="voice-tag">🎙️</span>' : ''}${esc(m.text)}</div>` +
-        `<button class="speak-btn" data-text="${esc(m.text)}" aria-label="குரலா கேளுங்க">🔊</button>`;
+    let body;
+    if(isImg) body = `<img class="msg-img" src="${m.image}" alt="படம்">`;
+    else if(m.type === 'audio') body = `<span data-audio="${esc(m.key)}">வாய்ஸ் மெசேஜ் play ஆகல</span>`;
+    else body = `<div class="msg-text">${m.viaVoice ? '<span class="voice-tag">🎙️</span>' : ''}${esc(m.text)}</div>` +
+      `<button class="speak-btn" data-text="${esc(m.text)}" aria-label="குரலா கேளுங்க">🔊</button>`;
     const time = new Date(m.createdAt).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
     return `<div class="msg-row${mine ? ' mine' : ''}">` +
       (mine ? '' : `<div class="avatar" style="background:${colorOf(m.uid)}">${initial(m.name)}</div>`) +
@@ -470,6 +443,14 @@ function render(list){
       `<div class="bubble" style="${mine ? '' : '--peer-color:' + colorOf(m.uid)}">${body}</div>` +
       `<div class="msg-time">${time}</div></div></div>`;
   }).join('');
+  const byKey = new Map(list.map(m => [m.key, m]));
+  messagesEl.querySelectorAll('[data-audio]').forEach(slot => {
+    const el = playerFor(byKey.get(slot.dataset.audio));
+    if(el) slot.replaceWith(el);
+  });
+  players.forEach((el, key) => {
+    if(!byKey.has(key)){ el.pause(); URL.revokeObjectURL(el.src); players.delete(key); }
+  });
   if(nearBottom) mainEl.scrollTop = mainEl.scrollHeight;
 }
 
@@ -498,19 +479,14 @@ function autosize(){
 async function sendText(){
   const text = replaceFoodWords(textInput.value.trim()).slice(0, 2000);
   if(!text) return;
-  const voice = viaVoice;
-  viaVoice = false; textInput.value = ''; autosize();
-  if(!await send({ type:'text', text, viaVoice: voice })) textInput.value = text;
+  textInput.value = ''; autosize();
+  if(!await send({ type:'text', text })) textInput.value = text;
 }
 textInput.addEventListener('input', autosize);
 textInput.addEventListener('keydown', e => {
   if(e.key === 'Enter' && !e.shiftKey && !e.isComposing){ e.preventDefault(); sendText(); }
 });
-sendBtn.onclick = sendText;
-quickBar.addEventListener('click', e => {
-  const c = e.target.closest('.quick-chip');
-  if(c) send({ type:'text', text: c.dataset.emoji });
-});
+sendBtn.onclick = () => recorder ? stopRecording(true) : sendText();
 
 // படத்தை சின்னதாக்கி database-லயே வைக்கிறோம்
 async function shrink(file){
@@ -537,26 +513,82 @@ imageInput.onchange = async () => {
   catch(e){ setStatus('படம் அனுப்ப முடியல'); }
 };
 
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-if(!SR) micBtn.hidden = true;
-else{
-  const rec = new SR();
-  rec.lang = 'ta-IN'; rec.interimResults = true;
-  let on = false;
-  rec.onstart = () => { on = true; micBtn.classList.add('listening'); };
-  rec.onend = () => { on = false; micBtn.classList.remove('listening'); previewEl.textContent = ''; };
-  rec.onerror = e => setStatus(e.error === 'not-allowed' ? 'மைக் அனுமதி கொடுங்க.' : 'மைக் வேலை செய்யல: ' + e.error);
-  rec.onresult = e => {
-    let partial = '';
-    for(let i = e.resultIndex; i < e.results.length; i++){
-      const t = e.results[i][0].transcript;
-      if(e.results[i].isFinal){ textInput.value += t; viaVoice = true; autosize(); }
-      else partial += t;
-    }
-    previewEl.textContent = partial;
-  };
-  micBtn.onclick = () => on ? rec.stop() : rec.start();
+// வாய்ஸ் மெசேஜ்: 🎙️ அழுத்தி பேசுங்க, ⏹️ அழுத்தினா அனுப்பும், ✕ ரத்து
+const MAX_SECONDS = 60;
+let recorder = null, recTimer = null, starting = false, shouldSend = false;
+
+function resetRecordingUI(){
+  clearInterval(recTimer);
+  recorder = null;
+  micBtn.classList.remove('listening');
+  micBtn.textContent = '🎙️';
+  cancelBtn.hidden = true;
+  imageBtn.hidden = false;
 }
+
+function stopRecording(sendIt){
+  if(!recorder || recorder.state === 'inactive') return;
+  shouldSend = sendIt;
+  recorder.stop();
+}
+
+async function sendVoice(blob){
+  setStatus('வாய்ஸ் அனுப்பறது...', true);
+  try{
+    const url = await new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(r.result);
+      r.onerror = () => reject(r.error);
+      r.readAsDataURL(blob);
+    });
+    if(url.length > 1500000) return setStatus('வாய்ஸ் ரொம்ப பெருசு, சின்னதா பேசுங்க');
+    if(await send({ type:'audio', audio: url })) setStatus('');
+  }catch(e){ setStatus('வாய்ஸ் அனுப்ப முடியல'); }
+}
+
+async function startRecording(){
+  if(starting) return;
+  starting = true;
+  let stream;
+  try{
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const type = ['audio/mp4;codecs=mp4a.40.2', 'audio/webm;codecs=opus', 'audio/mp4']
+      .find(t => MediaRecorder.isTypeSupported(t));
+    const rec = new MediaRecorder(stream,
+      { audioBitsPerSecond: 32000, ...(type ? { mimeType: type } : {}) });
+    const chunks = [];
+    rec.ondataavailable = e => { if(e.data.size) chunks.push(e.data); };
+    rec.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      resetRecordingUI();
+      if(shouldSend && chunks.length) sendVoice(new Blob(chunks, { type: rec.mimeType || type }));
+      else setStatus('');
+    };
+    shouldSend = true;
+    rec.start();
+    recorder = rec;
+    micBtn.classList.add('listening');
+    micBtn.textContent = '⏹️';
+    cancelBtn.hidden = false;
+    imageBtn.hidden = true;
+    const began = Date.now();
+    const tick = () => {
+      const s = Math.floor((Date.now() - began) / 1000);
+      setStatus(`🔴 பதிவாகுது... ${s} / ${MAX_SECONDS} sec`, true);
+      if(s >= MAX_SECONDS) stopRecording(true);
+    };
+    tick();
+    recTimer = setInterval(tick, 500);
+  }catch(e){
+    stream?.getTracks().forEach(t => t.stop());
+    resetRecordingUI();
+    setStatus(e.name === 'NotAllowedError' ? 'மைக் அனுமதி கொடுங்க.' : 'மைக் வேலை செய்யல: ' + e.name);
+  }finally{ starting = false; }
+}
+
+if(!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) micBtn.hidden = true;
+else micBtn.onclick = () => recorder ? stopRecording(true) : startRecording();
+cancelBtn.onclick = () => stopRecording(false);
 
 async function init(){
   setEnabled(false);
@@ -579,7 +611,7 @@ async function init(){
     setEnabled(true);
 
     fb.onValue(fb.query(fb.ref(db, 'messages'), fb.limitToLast(60)),
-      snap => { const list = []; snap.forEach(c => { list.push(c.val()); }); render(list); },
+      snap => { const list = []; snap.forEach(c => { list.push({ ...c.val(), key: c.key }); }); render(list); },
       err => showBanner('மெசேஜ் load ஆகல: ' + err.message));
 
     const mine = fb.push(fb.ref(db, 'presence/' + myId));
